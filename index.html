@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dLocal KYC - Seller Form</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8f9fc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .header {
+      background: #1a1a2e;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-logo {
+      color: #fff;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .badge-sandbox { background: #fbbf24; color: #1a1a2e; }
+    .badge-mock { background: #ef4444; color: #fff; }
+    .main-content {
+      flex: 1;
+      padding: 24px;
+      max-width: 640px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    /* Waiting screen */
+    .waiting-screen {
+      text-align: center;
+      padding: 60px 24px;
+    }
+    .waiting-screen .icon { font-size: 48px; margin-bottom: 16px; }
+    .waiting-screen h2 { color: #374151; margin-bottom: 8px; }
+    .waiting-screen p { color: #6b7280; margin-bottom: 24px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: #4f46e5; color: #fff; }
+    .btn-primary:hover { background: #4338ca; }
+    .btn-success { background: #059669; color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .btn-outline {
+      background: transparent;
+      color: #4f46e5;
+      border: 2px solid #4f46e5;
+    }
+    .btn-outline:hover { background: #eef2ff; }
+    /* Stepper */
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 32px;
+      padding: 0 16px;
+    }
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      border: 2px solid #d1d5db;
+      color: #9ca3af;
+      background: #fff;
+      transition: all 0.3s;
+    }
+    .step-circle.active {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      color: #4f46e5;
+    }
+    .step-circle.completed {
+      border-color: #059669;
+      background: #059669;
+      color: #fff;
+    }
+    .step-label {
+      font-size: 12px;
+      color: #6b7280;
+      white-space: nowrap;
+    }
+    .step-label.active { color: #4f46e5; font-weight: 600; }
+    .step-label.completed { color: #059669; }
+    .step-connector {
+      width: 40px;
+      height: 2px;
+      background: #d1d5db;
+      margin: 0 8px;
+    }
+    .step-connector.completed { background: #059669; }
+    /* Form card */
+    .form-card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+    .form-card h3 {
+      font-size: 18px;
+      color: #1f2937;
+      margin-bottom: 4px;
+    }
+    .form-card .subtitle {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 24px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #1f2937;
+      background: #fff;
+      transition: all 0.2s;
+    }
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    /* File upload */
+    .file-upload {
+      border: 2px dashed #d1d5db;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .file-upload:hover {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+    .file-upload .icon { font-size: 24px; margin-bottom: 8px; }
+    .file-upload .text { font-size: 13px; color: #6b7280; }
+    .file-upload.uploaded {
+      border-color: #059669;
+      background: #ecfdf5;
+      border-style: solid;
+    }
+    .file-upload.uploaded .text { color: #059669; font-weight: 500; }
+    /* Buttons row */
+    .btn-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+    }
+    /* Success screen */
+    .success-screen {
+      text-align: center;
+      padding: 40px 24px;
+    }
+    .success-screen .icon { font-size: 64px; margin-bottom: 16px; }
+    .success-screen h2 { color: #059669; margin-bottom: 8px; }
+    .success-screen p { color: #6b7280; margin-bottom: 8px; }
+    .success-screen .status-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      background: #fef3c7;
+      color: #92400e;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 16px 0;
+    }
+    .success-screen .account-id {
+      font-family: monospace;
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 24px;
+    }
+    /* Log panel */
+    .log-panel {
+      background: #1a1a2e;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-top: auto;
+      max-height: 180px;
+      overflow-y: auto;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 11px;
+    }
+    .log-panel .log-title {
+      color: #9ca3af;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    .log-entry {
+      padding: 3px 0;
+      color: #d1d5db;
+      word-break: break-all;
+    }
+    .log-entry .time { color: #6b7280; }
+    .log-entry.sent { color: #34d399; }
+    .log-entry.received { color: #fbbf24; }
+    /* Responsive */
+    @media (max-width: 600px) {
+      .main-content { padding: 16px; }
+      .form-card { padding: 20px; }
+      .form-row { grid-template-columns: 1fr; }
+      .stepper { gap: 0; }
+      .step-label { display: none; }
+      .step-connector { width: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <span class="header-logo">dLocal</span>
+    <span class="badge badge-sandbox">SANDBOX</span>
+    <span class="badge badge-mock">MOCK</span>
+  </div>
+
+  <div class="main-content">
+    <!-- Waiting Screen -->
+    <div id="waitingScreen" class="waiting-screen">
+      <div class="icon">⏳</div>
+      <h2>Esperando inicialización...</h2>
+      <p>Este iframe espera un postMessage con type <code>"kyc-seller:init"</code> del parent window.</p>
+      <button class="btn btn-outline" onclick="startWithoutAuth()">🧪 Iniciar sin auth (modo prueba)</button>
+    </div>
+
+    <!-- Form Screen -->
+    <div id="formScreen" style="display:none;">
+      <!-- Stepper -->
+      <div class="stepper">
+        <div class="step-item">
+          <div class="step-circle active" id="stepCircle1">1</div>
+          <span class="step-label active" id="stepLabel1">Negocio</span>
+        </div>
+        <div class="step-connector" id="connector1"></div>
+        <div class="step-item">
+          <div class="step-circle" id="stepCircle2">2</div>
+          <span class="step-label" id="stepLabel2">Documentos</span>
+        </div>
+        <div class="step-connector" id="connector2"></div>
+        <div class="step-item">
+          <div class="step-circle" id="stepCircle3">3</div>
+          <span class="step-label" id="stepLabel3">Banco</span>
+        </div>
+      </div>
+
+      <!-- Step 1: Business Info -->
+      <div id="step1" class="form-card">
+        <h3>Información del negocio</h3>
+        <p class="subtitle">Datos legales y de contacto de tu empresa</p>
+        <div class="form-group">
+          <label>Nombre legal del negocio</label>
+          <input type="text" value="Restaurante Mock SA" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Tipo de documento</label>
+            <select>
+              <option>RFC</option>
+              <option>CNPJ</option>
+              <option>CUIT</option>
+              <option>NIT</option>
+              <option>RUC</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Número de documento</label>
+            <input type="text" value="MOCK010101000" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Email de contacto</label>
+            <input type="email" value="mock@olaclick.com" />
+          </div>
+          <div class="form-group">
+            <label>Teléfono</label>
+            <input type="tel" value="+52 55 0000 0000" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>País</label>
+            <select>
+              <option>México</option>
+              <option>Brasil</option>
+              <option>Argentina</option>
+              <option>Colombia</option>
+              <option>Perú</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Giro del negocio</label>
+            <select>
+              <option>Restaurante/Comida</option>
+              <option>Retail/Tienda</option>
+              <option>Servicios</option>
+              <option>Otro</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <span></span>
+          <button class="btn btn-primary" onclick="goToStep(2)">Siguiente →</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Documents -->
+      <div id="step2" class="form-card" style="display:none;">
+        <h3>Documentos de verificación</h3>
+        <p class="subtitle">Sube los documentos requeridos para la verificación</p>
+        <div class="form-group">
+          <label>ID oficial del representante legal</label>
+          <div class="file-upload" id="doc1" onclick="simulateUpload('doc1', 'id_representante.pdf')">
+            <div class="icon">📄</div>
+            <div class="text">Click para subir documento</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Comprobante de domicilio fiscal</label>
+          <div class="file-upload" id="doc2" onclick="simulateUpload('doc2', 'comprobante_domicilio.pdf')">
+            <div class="icon">📄</div>
+            <div class="text">Click para subir documento</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Constancia de situación fiscal</label>
+          <div class="file-upload" id="doc3" onclick="simulateUpload('doc3', 'constancia_fiscal.pdf')">
+            <div class="icon">📄</div>
+            <div class="text">Click para subir documento</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="goToStep(1)">← Anterior</button>
+          <button class="btn btn-primary" onclick="goToStep(3)">Siguiente →</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Bank Account -->
+      <div id="step3" class="form-card" style="display:none;">
+        <h3>Cuenta bancaria</h3>
+        <p class="subtitle">Datos de la cuenta donde recibirás tus pagos</p>
+        <div class="form-group">
+          <label>Banco</label>
+          <select>
+            <option>BBVA México</option>
+            <option>Banorte</option>
+            <option>Santander</option>
+            <option>HSBC</option>
+            <option>Scotiabank</option>
+            <option>Citibanamex</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>CLABE interbancaria (18 dígitos)</label>
+          <input type="text" value="012180001234567890" maxlength="18" />
+        </div>
+        <div class="form-group">
+          <label>Titular de la cuenta</label>
+          <input type="text" value="Restaurante Mock SA" />
+        </div>
+        <div class="form-group">
+          <label>Tipo de cuenta</label>
+          <select>
+            <option>Cuenta corriente</option>
+            <option>Cuenta de ahorro</option>
+          </select>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="goToStep(2)">← Anterior</button>
+          <button class="btn btn-success" onclick="submitForm()">✓ Enviar verificación</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success Screen -->
+    <div id="successScreen" style="display:none;" class="success-screen">
+      <div class="icon">✅</div>
+      <h2>Verificación enviada</h2>
+      <p>Los datos han sido enviados para revisión de compliance.</p>
+      <div class="account-id" id="successAccountId"></div>
+      <div class="status-badge">PENDING → COMPLIANCE_REVIEW</div>
+      <br><br>
+      <button class="btn btn-success" onclick="simulateApproval()">🧪 Simular aprobación</button>
+    </div>
+  </div>
+
+  <!-- Log Panel -->
+  <div style="padding: 0 24px 24px;">
+    <div class="log-panel" id="logPanel">
+      <div class="log-title">📡 PostMessage Log</div>
+    </div>
+  </div>
+
+  <script>
+    let accountId = 'AC-unknown';
+    let currentStep = 1;
+
+    // Check URL params for direct initialization
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlAccountId = urlParams.get('account_id');
+    if (urlAccountId) {
+      accountId = urlAccountId;
+      initializeForm();
+    }
+
+    // Listen for postMessage from parent
+    window.addEventListener('message', function(event) {
+      if (event.data && event.data.type === 'kyc-seller:init') {
+        const payload = event.data.payload || {};
+        accountId = payload.accountId || 'AC-unknown';
+        addLog('received', event.data);
+        initializeForm();
+      }
+    });
+
+    function startWithoutAuth() {
+      accountId = 'AC-mock-test-001';
+      initializeForm();
+    }
+
+    function initializeForm() {
+      document.getElementById('waitingScreen').style.display = 'none';
+      document.getElementById('formScreen').style.display = 'block';
+      sendPostMessage({
+        type: 'kyc-seller:ready',
+        payload: { accountId: accountId, status: 'ready' }
+      });
+    }
+
+    function goToStep(step) {
+      document.getElementById('step' + currentStep).style.display = 'none';
+      document.getElementById('step' + step).style.display = 'block';
+
+      // Update stepper visuals
+      for (let i = 1; i <= 3; i++) {
+        const circle = document.getElementById('stepCircle' + i);
+        const label = document.getElementById('stepLabel' + i);
+        circle.className = 'step-circle';
+        label.className = 'step-label';
+        if (i < step) {
+          circle.className = 'step-circle completed';
+          circle.innerHTML = '✓';
+          label.className = 'step-label completed';
+        } else if (i === step) {
+          circle.className = 'step-circle active';
+          circle.innerHTML = i;
+          label.className = 'step-label active';
+        } else {
+          circle.innerHTML = i;
+        }
+      }
+      // Connectors
+      for (let i = 1; i <= 2; i++) {
+        const conn = document.getElementById('connector' + i);
+        conn.className = i < step ? 'step-connector completed' : 'step-connector';
+      }
+
+      currentStep = step;
+      sendPostMessage({
+        type: 'kyc-seller:step-change',
+        payload: { step: step, accountId: accountId }
+      });
+    }
+
+    function simulateUpload(docId, filename) {
+      const el = document.getElementById(docId);
+      el.classList.add('uploaded');
+      el.innerHTML = '<div class="icon">✅</div><div class="text">' + filename + ' subido</div>';
+    }
+
+    function submitForm() {
+      document.getElementById('formScreen').style.display = 'none';
+      document.getElementById('successScreen').style.display = 'block';
+      document.getElementById('successAccountId').textContent = 'Account: ' + accountId;
+      sendPostMessage({
+        type: 'kyc-seller:submitted',
+        payload: {
+          accountId: accountId,
+          status: 'PENDING',
+          status_detail: 'compliance_review',
+          forms_completed: ['kyc', 'bank-account']
+        }
+      });
+    }
+
+    function simulateApproval() {
+      sendPostMessage({
+        type: 'kyc-seller:status-update',
+        payload: {
+          accountId: accountId,
+          status: 'APPROVED',
+          status_detail: 'approved'
+        }
+      });
+      const badge = document.querySelector('.status-badge');
+      if (badge) {
+        badge.textContent = 'APPROVED ✓';
+        badge.style.background = '#d1fae5';
+        badge.style.color = '#065f46';
+      }
+    }
+
+    function sendPostMessage(data) {
+      try {
+        window.parent.postMessage(data, '*');
+      } catch (e) {}
+      addLog('sent', data);
+    }
+
+    function addLog(direction, data) {
+      const panel = document.getElementById('logPanel');
+      const entry = document.createElement('div');
+      const now = new Date();
+      const time = [now.getHours(), now.getMinutes(), now.getSeconds()]
+        .map(n => String(n).padStart(2, '0')).join(':');
+      const arrow = direction === 'sent' ? '→ SENT' : '← RECEIVED';
+      entry.className = 'log-entry ' + direction;
+      entry.innerHTML = '<span class="time">[' + time + ']</span> ' + arrow + ': ' + JSON.stringify(data);
+      panel.appendChild(entry);
+      panel.scrollTop = panel.scrollHeight;
+    }
+  </script>
+</body>
+</html>
